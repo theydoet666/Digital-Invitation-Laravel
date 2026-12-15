@@ -1,0 +1,137 @@
+// Digital Invitation — Hybrid Elegant + Modern Theme
+$primary: #243B35; // Forest Green
+$secondary: #D6B77A; // Champagne Gold
+$body-bg: #F7F5F0; // Warm White
+$body-color: #333333; // Charcoal
+
+$font-family-sans-serif: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+$headings-font-family: 'Playfair Display', Georgia, serif;
+
+@import 'bootstrap/scss/bootstrap';
+@import 'bootstrap-icons/font/bootstrap-icons.css';
+
+:root {
+    --di-forest: #243B35;
+    --di-forest-dark: #1a2c27;
+    --di-gold: #D6B77A;
+    --di-warm-white: #F7F5F0;
+    --di-charcoal: #333333;
+}
+
+body {
+    background-color: var(--di-warm-white);
+    color: var(--di-charcoal);
+    font-family: $font-family-sans-serif;
+}
+
+.font-serif {
+    font-family: $headings-font-family;
+}
+
+.bg-forest {
+    background-color: var(--di-forest) !important;
+}
+
+.bg-warm {
+    background-color: var(--di-warm-white) !important;
+}
+
+.text-gold {
+    color: var(--di-gold) !important;
+}
+
+.border-gold {
+    border-color: var(--di-gold) !important;
+}
+
+.btn-gold {
+    background-color: var(--di-gold);
+    border-color: var(--di-gold);
+    color: var(--di-forest-dark);
+    font-weight: 600;
+
+    &:hover,
+    &:focus {
+        background-color: #c5a463;
+        border-color: #c5a463;
+        color: var(--di-forest-dark);
+    }
+}
+
+// Dashboard Sidebar Layout
+.di-shell {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+
+    @media (min-width: 992px) {
+        flex-direction: row;
+    }
+}
+
+.di-sidebar {
+    width: 260px;
+    background-color: var(--di-forest);
+    color: #fff;
+    flex-shrink: 0;
+    transition: width 0.2s ease;
+
+    &.is-collapsed {
+        width: 76px;
+
+        .di-nav-label,
+        .di-brand-text {
+            display: none;
+        }
+    }
+
+    .nav-link {
+        color: rgba(255, 255, 255, 0.8);
+        border-radius: 0.5rem;
+        padding: 0.6rem 0.85rem;
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 0.92rem;
+        transition: background-color 0.15s ease, color 0.15s ease;
+
+        &:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        &.active {
+            background-color: var(--di-gold);
+            color: var(--di-forest-dark);
+            font-weight: 600;
+        }
+    }
+}
+
+.di-main {
+    flex: 1 1 auto;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.di-topbar {
+    background-color: #fff;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.di-card {
+    border: 0;
+    border-radius: 0.85rem;
+    box-shadow: 0 4px 18px rgba(36, 59, 53, 0.06);
+}
+
+.di-template-thumb {
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(135deg, #243B35 0%, #375a51 100%);
+    color: var(--di-gold);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+}
