@@ -26,6 +26,11 @@
     <form method="POST" action="{{ route('customer.orders.store') }}" class="card di-card">
         @csrf
         <div class="card-body p-4">
+            <div class="alert alert-info small mb-4">
+                <i class="bi bi-info-circle me-1"></i>
+                Paket berbayar baru untuk undangan yang masih memiliki subscription aktif berbatas waktu akan menambah masa aktif subscription tersebut.
+            </div>
+
             <div class="mb-4">
                 <label for="invitation_id" class="form-label small fw-semibold">Pilih Undangan</label>
                 <select name="invitation_id" id="invitation_id"

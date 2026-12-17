@@ -57,6 +57,10 @@
                 <i class="bi bi-credit-card"></i>
                 <span class="di-nav-label">Pembayaran</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('admin.subscriptions.*') ? 'active' : '' }}" href="{{ route('admin.subscriptions.index') }}">
+                <i class="bi bi-card-checklist"></i>
+                <span class="di-nav-label">Langganan</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
                 <i class="bi bi-person-gear"></i>
                 <span class="di-nav-label">Profil Saya</span>
@@ -103,6 +107,9 @@
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('admin.payments.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('admin.payments.index') }}">
                     <i class="bi bi-credit-card me-2"></i> Pembayaran
+                </a>
+                <a class="nav-link text-white {{ request()->routeIs('admin.subscriptions.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('admin.subscriptions.index') }}">
+                    <i class="bi bi-card-checklist me-2"></i> Langganan
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('profile.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('profile.edit') }}">
                     <i class="bi bi-person-gear me-2"></i> Profil Saya

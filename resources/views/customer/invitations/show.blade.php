@@ -123,4 +123,57 @@
         <i class="bi bi-clock-history me-1"></i> Masa aktif undangan ini telah berakhir.
     </div>
 @endif
+
+<div class="card di-card mb-4">
+    <div class="card-body p-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+            <h3 class="h6 font-serif fw-bold mb-0">
+                <i class="bi bi-card-checklist me-1"></i> Riwayat Paket &amp; Langganan
+            </h3>
+            <a href="{{ route('customer.subscriptions.index') }}" class="small text-decoration-none">Lihat Semua Riwayat</a>
+        </div>
+
+        @if ($invitation->subscriptions->isEmpty())
+            <p class="small text-muted mb-0">Belum ada subscription berbayar untuk undangan ini.</p>
+        @else
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 small">
+                    <thead class="table-light text-muted">
+                        <tr>
+                            <th>Paket</th>
+                            <th>Harga Saat Pembelian</th>
+                            <th>Periode</th>
+                            <th>Status</th>
+                            <th class="text-end">Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach ($invitation->subscriptions as $subscription)
+                            <tr>
+                                <td class="fw-semibold">{{ $subscription->displayPackageName() }}</td>
+                                <td>Rp {{ number_format((float) $subscription->price_snapshot, 0, ',', '.') }}</td>
+                                <td>
+                                    {{ $subscription->start_at?->format('d M Y') ?? '-' }}
+                                    s.d.
+                                    {{ $subscription->end_at?->format('d M Y') ?? 'tanpa batas' }}
+                                </td>
+                                <td>
+                                    <x-status-badge :status="$subscription->status" />
+                                    @if ($subscription->latestLog)
+                                        <div class="text-muted mt-1">{{ $subscription->latestLog->action }} &bull; {{ $subscription->latestLog->created_at?->format('d M Y H:i') }}</div>
+                                    @endif
+                                </td>
+                                <td class="text-end">
+                                    <a href="{{ route('customer.subscriptions.show', $subscription) }}" class="btn btn-outline-primary btn-sm" title="Detail">
+                                        <i class="bi bi-eye"></i>
+                                    </a>
+                                </td>
+                            </tr>
+                        @endforeach
+                    </tbody>
+                </table>
+            </div>
+        @endif
+    </div>
+</div>
 @endsection

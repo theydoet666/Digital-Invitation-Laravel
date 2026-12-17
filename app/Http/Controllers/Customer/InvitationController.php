@@ -86,7 +86,13 @@ class InvitationController extends Controller
     {
         Gate::authorize('view', $invitation);
 
-        $invitation->load(['template.category', 'activeSubscription.package', 'couple', 'events']);
+        $invitation->load([
+            'template.category',
+            'activeSubscription.package',
+            'couple',
+            'events',
+            'subscriptions' => fn ($query) => $query->with(['package', 'latestLog'])->latest('id'),
+        ]);
 
         $publishErrors = $invitation->status === InvitationStatus::Draft
             ? $this->invitationPublishService->missingRequirements($invitation)

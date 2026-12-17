@@ -109,6 +109,9 @@ class Invitation extends Model
     {
         return $this->hasOne(Subscription::class)
             ->where('status', SubscriptionStatus::Active->value)
+            ->where(function ($query) {
+                $query->whereNull('end_at')->orWhere('end_at', '>', now());
+            })
             ->latestOfMany();
     }
 

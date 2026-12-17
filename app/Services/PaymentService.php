@@ -311,17 +311,18 @@ class PaymentService
                 ]);
             }
 
-            $hasActiveSubscription = Subscription::query()
+            $activeSubscription = Subscription::query()
                 ->where('invitation_id', $locked->invitation_id)
                 ->where('status', SubscriptionStatus::Active->value)
                 ->where(function ($query) {
                     $query->whereNull('end_at')->orWhere('end_at', '>', now());
                 })
-                ->exists();
+                ->lockForUpdate()
+                ->first();
 
-            if ($hasActiveSubscription) {
+            if ($activeSubscription && $activeSubscription->end_at === null) {
                 throw ValidationException::withMessages([
-                    'payment' => 'Undangan ini masih memiliki subscription aktif.',
+                    'payment' => 'Undangan ini masih memiliki subscription aktif tanpa batas waktu.',
                 ]);
             }
 

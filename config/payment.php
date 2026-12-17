@@ -17,8 +17,9 @@ return [
     | Dasar perhitungan masa aktif subscription
     |--------------------------------------------------------------------------
     | Nilai default "payment": masa aktif dihitung sejak pembayaran
-    | diverifikasi admin. Opsi kebijakan lain dapat diubah di satu tempat ini
-    | tanpa mengubah controller.
+    | diverifikasi admin. Nilai lain yang didukung: "publish" (sejak
+    | undangan diterbitkan; fallback ke waktu aktivasi bila belum publish).
+    | Opsi kebijakan dapat diubah di satu tempat ini tanpa mengubah controller.
     */
     'subscription_start_basis' => env('PAYMENT_SUBSCRIPTION_START_BASIS', 'payment'),
 

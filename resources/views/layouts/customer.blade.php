@@ -49,6 +49,10 @@
                 <i class="bi bi-receipt"></i>
                 <span class="di-nav-label">Pesanan &amp; Pembayaran</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('customer.subscriptions.*') ? 'active' : '' }}" href="{{ route('customer.subscriptions.index') }}">
+                <i class="bi bi-card-checklist"></i>
+                <span class="di-nav-label">Langganan &amp; Riwayat</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
                 <i class="bi bi-person-circle"></i>
                 <span class="di-nav-label">Profil Saya</span>
@@ -89,6 +93,9 @@
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('customer.orders.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.orders.index') }}">
                     <i class="bi bi-receipt me-2"></i> Pesanan &amp; Pembayaran
+                </a>
+                <a class="nav-link text-white {{ request()->routeIs('customer.subscriptions.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.subscriptions.index') }}">
+                    <i class="bi bi-card-checklist me-2"></i> Langganan &amp; Riwayat
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('profile.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('profile.edit') }}">
                     <i class="bi bi-person-circle me-2"></i> Profil Saya

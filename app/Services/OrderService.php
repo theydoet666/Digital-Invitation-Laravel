@@ -58,16 +58,19 @@ class OrderService
             $this->expireOverdueOrders($user->id);
             $this->subscriptionService->expireOverdueForInvitation($invitation);
 
-            $hasActiveSubscription = $invitation->subscriptions()
+            $activeSubscription = $invitation->subscriptions()
                 ->where('status', SubscriptionStatus::Active->value)
                 ->where(function ($query) {
                     $query->whereNull('end_at')->orWhere('end_at', '>', now());
                 })
-                ->exists();
+                ->lockForUpdate()
+                ->first();
 
-            if ($hasActiveSubscription) {
+            // Subscription aktif berbatas waktu boleh diperpanjang lewat order baru.
+            // Subscription tanpa batas waktu tidak memerlukan perpanjangan.
+            if ($activeSubscription && $activeSubscription->end_at === null) {
                 throw ValidationException::withMessages([
-                    'invitation_id' => 'Undangan ini masih memiliki paket aktif.',
+                    'invitation_id' => 'Undangan ini sudah memiliki paket aktif tanpa batas waktu.',
                 ]);
             }
 

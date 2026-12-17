@@ -6,6 +6,7 @@ use App\Http\Controllers\Customer\InvitationController;
 use App\Http\Controllers\Customer\InvitationEditorController;
 use App\Http\Controllers\Customer\InvitationResponseController;
 use App\Http\Controllers\Customer\OrderController;
+use App\Http\Controllers\Customer\SubscriptionController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('dashboard')
@@ -23,6 +24,11 @@ Route::prefix('dashboard')
             Route::post('/{order}/cancel', [OrderController::class, 'cancel'])->name('cancel');
             Route::post('/{order}/payments', [OrderController::class, 'storePayment'])->name('payments.store');
             Route::get('/{order}/payments/{payment}/proof', [OrderController::class, 'proof'])->name('payments.proof');
+        });
+
+        Route::prefix('/subscriptions')->name('subscriptions.')->group(function () {
+            Route::get('/', [SubscriptionController::class, 'index'])->name('index');
+            Route::get('/{subscription}', [SubscriptionController::class, 'show'])->name('show');
         });
 
         Route::resource('invitations', InvitationController::class);

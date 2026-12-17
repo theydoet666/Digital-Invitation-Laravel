@@ -352,21 +352,30 @@ class OrderPaymentTest extends TestCase
         $this->assertSame(1, SubscriptionLog::query()->where('subscription_id', $subscription->id)->count());
     }
 
-    public function test_approval_fails_without_partial_state_when_invitation_already_has_active_subscription(): void
+    public function test_approval_renews_existing_active_subscription_without_duplicate_active_record(): void
     {
         $customer = User::factory()->create();
         $admin = User::factory()->admin()->create();
         $invitation = Invitation::factory()->create(['user_id' => $customer->id]);
-        $package = Package::factory()->create(['price' => 150000, 'duration_days' => 90, 'status' => 'active']);
+        $package = Package::factory()->create([
+            'name' => 'Basic Renewal Test',
+            'price' => 150000,
+            'duration_days' => 90,
+            'status' => 'active',
+        ]);
         $order = $this->createOrder($customer, $invitation, $package);
         $payment = $this->uploadProof($customer, $order);
+
+        $existingStart = now()->subDay()->startOfSecond();
+        $existingEnd = now()->addDays(30)->startOfSecond();
 
         $existingSubscription = Subscription::create([
             'user_id' => $customer->id,
             'invitation_id' => $invitation->id,
             'package_id' => $package->id,
-            'start_at' => now(),
-            'end_at' => now()->addDays(30),
+            'package_name_snapshot' => 'Paket Lama',
+            'start_at' => $existingStart,
+            'end_at' => $existingEnd,
             'status' => SubscriptionStatus::Active,
             'price_snapshot' => 50000,
             'features_snapshot' => ['max_guests' => 100],
@@ -375,18 +384,31 @@ class OrderPaymentTest extends TestCase
 
         $this->actingAs($admin)
             ->post(route('admin.payments.approve', $payment))
-            ->assertSessionHasErrors('subscription');
+            ->assertSessionHasNoErrors();
 
         $payment->refresh();
         $order->refresh();
+        $existingSubscription->refresh();
 
-        $this->assertSame(PaymentStatus::Submitted, $payment->status);
-        $this->assertNull($payment->paid_at);
-        $this->assertNull($payment->verified_by);
-        $this->assertSame(OrderStatus::Pending, $order->status);
+        $this->assertSame(PaymentStatus::Paid, $payment->status);
+        $this->assertSame(OrderStatus::Paid, $order->status);
         $this->assertDatabaseCount('subscriptions', 1);
         $this->assertSame($existingSubscription->id, Subscription::query()->firstOrFail()->id);
-        $this->assertDatabaseCount('subscription_logs', 0);
+        $this->assertSame(SubscriptionStatus::Active, $existingSubscription->status);
+        $this->assertTrue($existingSubscription->start_at->equalTo($existingStart));
+        $this->assertTrue($existingSubscription->end_at->equalTo($existingEnd->copy()->addDays(90)));
+        $this->assertSame('Basic Renewal Test', $existingSubscription->package_name_snapshot);
+        $this->assertSame('150000.00', $existingSubscription->price_snapshot);
+        $this->assertArrayHasKey('max_guests', $existingSubscription->features_snapshot);
+
+        $log = SubscriptionLog::query()
+            ->where('subscription_id', $existingSubscription->id)
+            ->firstOrFail();
+        $this->assertSame('renewed', $log->action);
+        $this->assertSame(SubscriptionStatus::Active->value, $log->old_status);
+        $this->assertSame(SubscriptionStatus::Active->value, $log->new_status);
+        $this->assertSame($admin->id, $log->user_id);
+        $this->assertStringContainsString($order->order_number, (string) $log->notes);
     }
 
     public function test_admin_rejects_payment_with_reason_and_customer_can_resubmit(): void

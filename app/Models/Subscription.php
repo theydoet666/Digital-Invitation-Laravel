@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 class Subscription extends Model
 {
@@ -16,6 +17,7 @@ class Subscription extends Model
         'user_id',
         'invitation_id',
         'package_id',
+        'package_name_snapshot',
         'start_at',
         'end_at',
         'status',
@@ -54,5 +56,24 @@ class Subscription extends Model
     public function logs(): HasMany
     {
         return $this->hasMany(SubscriptionLog::class);
+    }
+
+    public function latestLog(): HasOne
+    {
+        return $this->hasOne(SubscriptionLog::class)->latestOfMany();
+    }
+
+    public function isActiveNow(): bool
+    {
+        return $this->status === SubscriptionStatus::Active
+            && ($this->start_at === null || $this->start_at->lte(now()))
+            && ($this->end_at === null || $this->end_at->isFuture());
+    }
+
+    public function displayPackageName(): string
+    {
+        return (string) ($this->package_name_snapshot
+            ?? $this->package?->name
+            ?? ('Paket #'.$this->package_id));
     }
 }

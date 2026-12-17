@@ -337,7 +337,7 @@ class PaymentGatewayTest extends TestCase
             'invitation_id' => $order->invitation_id,
             'package_id' => $order->package_id,
             'start_at' => now(),
-            'end_at' => now()->addDays(30),
+            'end_at' => null,
             'status' => SubscriptionStatus::Active,
             'price_snapshot' => 50000,
             'features_snapshot' => ['max_guests' => 100],
