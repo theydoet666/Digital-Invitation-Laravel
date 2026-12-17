@@ -36,6 +36,9 @@
         <a href="{{ route('customer.invitations.editor', $invitation) }}" class="btn btn-gold btn-sm">
             <i class="bi bi-pencil-square me-1"></i> Form Editor Konten
         </a>
+        <a href="{{ route('customer.orders.create', ['invitation_id' => $invitation->id]) }}" class="btn btn-outline-dark btn-sm">
+            <i class="bi bi-bag-plus me-1"></i> Beli / Perpanjang Paket
+        </a>
         <a href="{{ route('customer.invitations.preview', $invitation) }}" target="_blank" class="btn btn-outline-primary btn-sm">
             <i class="bi bi-eye me-1"></i> Preview Privat
         </a>

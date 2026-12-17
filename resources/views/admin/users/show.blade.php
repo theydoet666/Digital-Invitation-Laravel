@@ -114,7 +114,11 @@
                             <tbody>
                                 @foreach ($orders as $order)
                                     <tr>
-                                        <td class="fw-semibold">{{ $order->order_number }}</td>
+                                        <td class="fw-semibold">
+                                            <a href="{{ route('admin.orders.show', $order) }}" class="text-decoration-none">
+                                                {{ $order->order_number }}
+                                            </a>
+                                        </td>
                                         <td>{{ $order->package?->name ?? '-' }}</td>
                                         <td>Rp {{ number_format((float) $order->total_amount, 0, ',', '.') }}</td>
                                         <td><x-status-badge :status="$order->status" /></td>

@@ -5,6 +5,7 @@ use App\Http\Controllers\Customer\GuestController;
 use App\Http\Controllers\Customer\InvitationController;
 use App\Http\Controllers\Customer\InvitationEditorController;
 use App\Http\Controllers\Customer\InvitationResponseController;
+use App\Http\Controllers\Customer\OrderController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('dashboard')
@@ -13,6 +14,16 @@ Route::prefix('dashboard')
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
         Route::get('/templates', [InvitationController::class, 'templates'])->name('templates.index');
+
+        Route::prefix('/orders')->name('orders.')->group(function () {
+            Route::get('/', [OrderController::class, 'index'])->name('index');
+            Route::get('/create', [OrderController::class, 'create'])->name('create');
+            Route::post('/', [OrderController::class, 'store'])->name('store');
+            Route::get('/{order}', [OrderController::class, 'show'])->name('show');
+            Route::post('/{order}/cancel', [OrderController::class, 'cancel'])->name('cancel');
+            Route::post('/{order}/payments', [OrderController::class, 'storePayment'])->name('payments.store');
+            Route::get('/{order}/payments/{payment}/proof', [OrderController::class, 'proof'])->name('payments.proof');
+        });
 
         Route::resource('invitations', InvitationController::class);
         Route::get('/invitations/{invitation}/preview', [InvitationController::class, 'preview'])->name('invitations.preview');

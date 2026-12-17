@@ -45,6 +45,10 @@
                 <i class="bi bi-palette2"></i>
                 <span class="di-nav-label">Pilih Template</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('customer.orders.*') ? 'active' : '' }}" href="{{ route('customer.orders.index') }}">
+                <i class="bi bi-receipt"></i>
+                <span class="di-nav-label">Pesanan &amp; Pembayaran</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
                 <i class="bi bi-person-circle"></i>
                 <span class="di-nav-label">Profil Saya</span>
@@ -82,6 +86,9 @@
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('customer.templates.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.templates.index') }}">
                     <i class="bi bi-palette2 me-2"></i> Pilih Template
+                </a>
+                <a class="nav-link text-white {{ request()->routeIs('customer.orders.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.orders.index') }}">
+                    <i class="bi bi-receipt me-2"></i> Pesanan &amp; Pembayaran
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('profile.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('profile.edit') }}">
                     <i class="bi bi-person-circle me-2"></i> Profil Saya
