@@ -37,4 +37,14 @@ class PaymentProvider extends Model
     {
         return $this->hasMany(PaymentWebhookEvent::class);
     }
+
+    /**
+     * Ambil satu nilai credential tanpa pernah mengekspos seluruh isinya ke luar.
+     */
+    public function credential(string $key, mixed $default = null): mixed
+    {
+        $credentials = $this->credentials;
+
+        return is_array($credentials) ? ($credentials[$key] ?? $default) : $default;
+    }
 }

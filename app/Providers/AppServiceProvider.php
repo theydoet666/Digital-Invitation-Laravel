@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use App\Services\PaymentGatewayManager;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
@@ -12,7 +13,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->singleton(PaymentGatewayManager::class);
     }
 
     public function boot(): void
@@ -39,6 +40,12 @@ class AppServiceProvider extends ServiceProvider
             $slug = Str::lower((string) $request->route('slug'));
 
             return Limit::perMinute(5)->by('guestbook|'.$slug.'|'.$request->ip());
+        });
+
+        RateLimiter::for('payment-webhook', function (Request $request) {
+            $provider = Str::lower((string) $request->route('provider'));
+
+            return Limit::perMinute(120)->by('payment-webhook|'.$provider.'|'.$request->ip());
         });
     }
 }

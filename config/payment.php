@@ -1,5 +1,8 @@
 <?php
 
+use App\Services\PaymentGateway\MockPaymentGateway;
+use App\Services\PaymentGateway\NullPaymentGateway;
+
 return [
     /*
     |--------------------------------------------------------------------------
@@ -30,5 +33,41 @@ return [
         'account_number' => env('MANUAL_TRANSFER_ACCOUNT_NUMBER'),
         'account_holder' => env('MANUAL_TRANSFER_ACCOUNT_HOLDER'),
         'notes' => env('MANUAL_TRANSFER_NOTES'),
+    ],
+
+    /*
+    |--------------------------------------------------------------------------
+    | Payment gateway abstraction
+    |--------------------------------------------------------------------------
+    | Provider belum dipilih. Driver dipetakan berdasarkan kode driver yang
+    | sama dengan kolom payment_providers.code. "null" adalah default aman
+    | ketika belum ada gateway aktif, sedangkan "mock" hanya boleh dipakai
+    | pada environment testing.
+    |
+    | Kredensial provider (termasuk webhook secret) disimpan terenkripsi pada
+    | kolom payment_providers.credentials dan tidak boleh ditulis di sini.
+    */
+    'gateway' => [
+        'default' => env('PAYMENT_GATEWAY_DRIVER', 'null'),
+
+        'drivers' => [
+            'null' => NullPaymentGateway::class,
+            'mock' => MockPaymentGateway::class,
+        ],
+
+        // Konfigurasi khusus driver mock (testing). Bukan format provider nyata.
+        'mock' => [
+            'base_url' => env('MOCK_PAYMENT_GATEWAY_URL', 'https://mock-gateway.test'),
+            'webhook_secret' => env('MOCK_PAYMENT_WEBHOOK_SECRET'),
+            'status_map' => [
+                'pending' => 'pending',
+                'paid' => 'paid',
+                'settlement' => 'paid',
+                'failed' => 'failed',
+                'expired' => 'expired',
+                'cancelled' => 'cancelled',
+                'refunded' => 'refunded',
+            ],
+        ],
     ],
 ];

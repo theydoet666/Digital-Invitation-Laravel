@@ -23,6 +23,12 @@ return Application::configure(basePath: dirname(__DIR__))
             'active' => EnsureUserIsActive::class,
         ]);
 
+        // Webhook payment gateway berasal dari server eksternal dan tidak
+        // membawa token CSRF. Autentikasi dilakukan melalui verifikasi signature.
+        $middleware->validateCsrfTokens(except: [
+            'payments/webhook/*',
+        ]);
+
         $middleware->redirectUsersTo(function ($request) {
             $user = $request->user();
 

@@ -3,6 +3,7 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\PaymentWebhookController;
 use App\Http\Controllers\Public\InteractionController as PublicInteractionController;
 use App\Http\Controllers\Public\InvitationController as PublicInvitationController;
 use App\Http\Controllers\Public\LandingController;
@@ -34,6 +35,12 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
+
+// Endpoint webhook payment gateway (tanpa auth/CSRF, diamankan dengan signature).
+Route::post('/payments/webhook/{provider}', [PaymentWebhookController::class, 'handle'])
+    ->where('provider', '[A-Za-z0-9_-]+')
+    ->middleware('throttle:payment-webhook')
+    ->name('payments.webhook');
 
 // Endpoint interaksi publik undangan (RSVP & guestbook) dengan rate limiting.
 Route::post('/{slug}/rsvp', [PublicInteractionController::class, 'storeRsvp'])
