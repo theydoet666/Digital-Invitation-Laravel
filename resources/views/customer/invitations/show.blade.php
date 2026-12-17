@@ -9,6 +9,30 @@
         <i class="bi bi-arrow-left me-1"></i> Kembali ke Daftar
     </a>
     <div class="d-flex flex-wrap gap-2">
+        @if ($invitation->status === \App\Enums\InvitationStatus::Draft)
+            <form method="POST" action="{{ route('customer.invitations.publish', $invitation) }}" onsubmit="return confirm('Publikasikan undangan ini ke halaman publik?')">
+                @csrf
+                <button type="submit" class="btn btn-success btn-sm">
+                    <i class="bi bi-send-check me-1"></i> Publikasikan
+                </button>
+            </form>
+        @elseif ($invitation->status === \App\Enums\InvitationStatus::Published)
+            <a href="{{ route('public.invitation.show', $invitation->slug) }}" target="_blank" class="btn btn-outline-success btn-sm">
+                <i class="bi bi-box-arrow-up-right me-1"></i> Buka Halaman Publik
+            </a>
+            <form method="POST" action="{{ route('customer.invitations.unpublish', $invitation) }}" onsubmit="return confirm('Batalkan publikasi dan jadikan undangan ini draft?')">
+                @csrf
+                <button type="submit" class="btn btn-outline-warning btn-sm">
+                    <i class="bi bi-eye-slash me-1"></i> Jadikan Draft
+                </button>
+            </form>
+        @endif
+        <a href="{{ route('customer.invitations.guests.index', $invitation) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-people me-1"></i> Kelola Tamu
+        </a>
+        <a href="{{ route('customer.invitations.responses.index', $invitation) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-chat-heart me-1"></i> RSVP &amp; Ucapan
+        </a>
         <a href="{{ route('customer.invitations.editor', $invitation) }}" class="btn btn-gold btn-sm">
             <i class="bi bi-pencil-square me-1"></i> Form Editor Konten
         </a>
@@ -58,4 +82,42 @@
         </div>
     </div>
 </div>
+
+@if ($invitation->status === \App\Enums\InvitationStatus::Draft)
+    <div class="card di-card mb-4">
+        <div class="card-body p-4">
+            <h3 class="h6 font-serif fw-bold mb-3">
+                <i class="bi bi-clipboard-check me-1"></i> Syarat Publikasi
+            </h3>
+            @if (empty($publishErrors))
+                <p class="small text-success mb-0">
+                    <i class="bi bi-check-circle-fill me-1"></i> Semua syarat terpenuhi. Undangan siap dipublikasikan.
+                </p>
+            @else
+                <p class="small text-muted mb-2">Lengkapi hal berikut sebelum mempublikasikan undangan:</p>
+                <ul class="small text-danger mb-0 ps-3">
+                    @foreach ($publishErrors as $error)
+                        <li>{{ $error }}</li>
+                    @endforeach
+                </ul>
+            @endif
+        </div>
+    </div>
+@endif
+
+@if ($invitation->status === \App\Enums\InvitationStatus::Published)
+    <div class="alert alert-success small mb-4" role="alert">
+        <i class="bi bi-globe2 me-1"></i>
+        Undangan ini sudah tayang di halaman publik:
+        <a href="{{ route('public.invitation.show', $invitation->slug) }}" target="_blank" class="alert-link">{{ route('public.invitation.show', $invitation->slug) }}</a>
+    </div>
+@elseif ($invitation->status === \App\Enums\InvitationStatus::Suspended)
+    <div class="alert alert-danger small mb-4" role="alert">
+        <i class="bi bi-pause-circle me-1"></i> Undangan ini sedang ditangguhkan oleh admin dan tidak dapat diakses publik.
+    </div>
+@elseif ($invitation->status === \App\Enums\InvitationStatus::Expired)
+    <div class="alert alert-warning small mb-4" role="alert">
+        <i class="bi bi-clock-history me-1"></i> Masa aktif undangan ini telah berakhir.
+    </div>
+@endif
 @endsection

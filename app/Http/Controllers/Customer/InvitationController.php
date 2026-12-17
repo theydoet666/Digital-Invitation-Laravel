@@ -2,14 +2,16 @@
 
 namespace App\Http\Controllers\Customer;
 
+use App\Enums\InvitationStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Customer\StoreInvitationRequest;
 use App\Http\Requests\Customer\UpdateInvitationRequest;
 use App\Models\Invitation;
 use App\Models\Template;
+use App\Services\InvitationPublishService;
+use App\Services\InvitationRenderService;
 use App\Services\InvitationService;
 use App\Services\PackageFeatureService;
-use App\Services\TemplateResolver;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -20,7 +22,8 @@ class InvitationController extends Controller
     public function __construct(
         private readonly InvitationService $invitationService,
         private readonly PackageFeatureService $packageFeatureService,
-        private readonly TemplateResolver $templateResolver
+        private readonly InvitationRenderService $invitationRenderService,
+        private readonly InvitationPublishService $invitationPublishService
     ) {}
 
     public function index(Request $request): View
@@ -85,9 +88,14 @@ class InvitationController extends Controller
 
         $invitation->load(['template.category', 'activeSubscription.package', 'couple', 'events']);
 
+        $publishErrors = $invitation->status === InvitationStatus::Draft
+            ? $this->invitationPublishService->missingRequirements($invitation)
+            : [];
+
         return view('customer.invitations.show', [
             'invitation' => $invitation,
             'features' => $this->packageFeatureService->resolveInvitationFeatures($invitation),
+            'publishErrors' => $publishErrors,
         ]);
     }
 
@@ -116,28 +124,27 @@ class InvitationController extends Controller
     {
         Gate::authorize('preview', $invitation);
 
-        $invitation->load([
-            'template',
-            'couple',
-            'events',
-            'stories',
-            'galleries',
-            'settings',
-            'music' => fn ($q) => $q->where('is_active', true),
-            'accounts' => fn ($q) => $q->where('is_active', true),
-            'comments' => fn ($q) => $q->where('status', \App\Enums\CommentStatus::Approved->value)->latest(),
-        ]);
+        return $this->invitationRenderService->render($invitation, true);
+    }
 
-        $viewPath = $this->templateResolver->resolve($invitation->template);
-        $features = $this->packageFeatureService->resolveInvitationFeatures($invitation);
+    public function publish(Invitation $invitation): RedirectResponse
+    {
+        Gate::authorize('publish', $invitation);
 
-        return view($viewPath, [
-            'invitation' => $invitation,
-            'template' => $invitation->template,
-            'features' => $features,
-            'guest' => null,
-            'isPreview' => true,
-        ]);
+        $this->invitationPublishService->publish($invitation);
+
+        return redirect()->route('customer.invitations.show', $invitation)
+            ->with('success', 'Undangan berhasil dipublikasikan.');
+    }
+
+    public function unpublish(Invitation $invitation): RedirectResponse
+    {
+        Gate::authorize('unpublish', $invitation);
+
+        $this->invitationPublishService->unpublish($invitation);
+
+        return redirect()->route('customer.invitations.show', $invitation)
+            ->with('success', 'Undangan berhasil diubah kembali menjadi draft.');
     }
 
     public function destroy(Invitation $invitation): RedirectResponse

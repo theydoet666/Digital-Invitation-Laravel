@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\InvitationController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\TemplateCategoryController;
 use App\Http\Controllers\Admin\TemplateController;
@@ -24,4 +25,8 @@ Route::prefix('admin')
         Route::get('/templates/{template}/preview', [TemplateController::class, 'preview'])->name('templates.preview');
 
         Route::resource('packages', PackageController::class)->except(['show']);
+
+        Route::get('/invitations/{invitation}/preview', [InvitationController::class, 'preview'])->name('invitations.preview');
+        Route::post('/invitations/{invitation}/suspend', [InvitationController::class, 'suspend'])->name('invitations.suspend');
+        Route::post('/invitations/{invitation}/expire', [InvitationController::class, 'expire'])->name('invitations.expire');
     });

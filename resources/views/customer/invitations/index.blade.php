@@ -50,6 +50,12 @@
                                         <a href="{{ route('customer.invitations.preview', $invitation) }}" target="_blank" class="btn btn-outline-secondary btn-sm" title="Preview">
                                             <i class="bi bi-eye"></i>
                                         </a>
+                                        <a href="{{ route('customer.invitations.guests.index', $invitation) }}" class="btn btn-outline-secondary btn-sm" title="Kelola Tamu">
+                                            <i class="bi bi-people"></i>
+                                        </a>
+                                        <a href="{{ route('customer.invitations.responses.index', $invitation) }}" class="btn btn-outline-secondary btn-sm" title="RSVP &amp; Ucapan">
+                                            <i class="bi bi-chat-heart"></i>
+                                        </a>
                                         @can('delete', $invitation)
                                             <form method="POST" action="{{ route('customer.invitations.destroy', $invitation) }}" onsubmit="return confirm('Hapus draft undangan ini?')">
                                                 @csrf

@@ -20,6 +20,36 @@ use Illuminate\Validation\ValidationException;
 
 class InvitationService
 {
+    /**
+     * Daftar slug yang dipakai oleh route sistem dan tidak boleh menjadi slug undangan publik.
+     *
+     * @var list<string>
+     */
+    public const RESERVED_SLUGS = [
+        'admin',
+        'login',
+        'register',
+        'logout',
+        'forgot-password',
+        'reset-password',
+        'profile',
+        'dashboard',
+        'api',
+        'storage',
+        'up',
+        'build',
+        'assets',
+        'css',
+        'js',
+        'images',
+        'webhook',
+        'webhooks',
+        'payment',
+        'payments',
+        'robots',
+        'sitemap',
+    ];
+
     public function __construct(
         private readonly PackageFeatureService $packageFeatureService
     ) {}
@@ -29,35 +59,36 @@ class InvitationService
      */
     public function reservedSlugs(): array
     {
-        return [
-            'admin',
-            'login',
-            'register',
-            'logout',
-            'forgot-password',
-            'reset-password',
-            'profile',
-            'dashboard',
-            'api',
-            'storage',
-            'up',
-            'build',
-            'assets',
-            'css',
-            'js',
-            'images',
-            'webhook',
-            'webhooks',
-            'payment',
-            'payments',
-            'robots',
-            'sitemap',
-        ];
+        return self::RESERVED_SLUGS;
+    }
+
+    /**
+     * Pola regex constraint untuk route catch-all /{slug}.
+     * Menolak reserved slug dan hanya menerima format slug undangan yang valid.
+     */
+    public static function publicSlugRoutePattern(): string
+    {
+        $reserved = implode('|', array_map(
+            static fn (string $slug): string => preg_quote($slug, '/'),
+            self::RESERVED_SLUGS
+        ));
+
+        return '(?!(?:'.$reserved.')$)[a-z0-9]+(?:-[a-z0-9]+)*';
+    }
+
+    public static function isValidSlugFormat(string $slug): bool
+    {
+        return (bool) preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', $slug);
+    }
+
+    public static function isReservedSlugValue(string $slug): bool
+    {
+        return in_array(strtolower($slug), self::RESERVED_SLUGS, true);
     }
 
     public function isReservedSlug(string $slug): bool
     {
-        return in_array(strtolower($slug), $this->reservedSlugs(), true);
+        return self::isReservedSlugValue($slug);
     }
 
     public function createInvitation(User $user, array $data): Invitation

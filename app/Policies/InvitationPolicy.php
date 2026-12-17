@@ -38,4 +38,24 @@ class InvitationPolicy
     {
         return $user->isAdmin() || $invitation->user_id === $user->id;
     }
+
+    public function publish(User $user, Invitation $invitation): bool
+    {
+        return $user->isCustomer() && $invitation->user_id === $user->id;
+    }
+
+    public function unpublish(User $user, Invitation $invitation): bool
+    {
+        return $user->isCustomer() && $invitation->user_id === $user->id;
+    }
+
+    public function suspend(User $user, Invitation $invitation): bool
+    {
+        return $user->isAdmin();
+    }
+
+    public function expire(User $user, Invitation $invitation): bool
+    {
+        return $user->isAdmin();
+    }
 }

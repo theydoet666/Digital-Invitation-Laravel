@@ -244,34 +244,36 @@
 
         {{-- 9. RSVP & 10. Ucapan (Guestbook) --}}
         @if ($showRsvp || $showComments)
-            <section class="py-5 {{ $themeSectionWarm ?? 'bg-warm' }}">
+            <section id="rsvp-guestbook" class="py-5 {{ $themeSectionWarm ?? 'bg-warm' }}">
                 <div class="container" style="max-width: 840px;">
+                    @if (session('success'))
+                        <div class="alert alert-success small mb-4" role="alert">
+                            <i class="bi bi-check-circle-fill me-1"></i>{{ session('success') }}
+                        </div>
+                    @endif
                     <div class="row g-4">
                         @if ($showRsvp)
                             <div class="{{ $showComments ? 'col-md-6' : 'col-12' }}">
-                                <div class="card border-0 shadow-sm p-4 h-100">
+                                <div id="rsvp" class="card border-0 shadow-sm p-4 h-100">
                                     <h2 class="h5 font-serif fw-bold mb-3">Konfirmasi Kehadiran (RSVP)</h2>
-                                    @yield('rsvp_form')
-                                    @if (! View::hasSection('rsvp_form'))
-                                        <p class="small text-muted mb-0">Form RSVP aktif saat undangan dipublikasikan.</p>
-                                    @endif
+                                    @include('templates.partials._rsvp_form')
                                 </div>
                             </div>
                         @endif
 
                         @if ($showComments)
                             <div class="{{ $showRsvp ? 'col-md-6' : 'col-12' }}">
-                                <div class="card border-0 shadow-sm p-4 h-100">
+                                <div id="guestbook" class="card border-0 shadow-sm p-4 h-100">
                                     <h2 class="h5 font-serif fw-bold mb-3">Ucapan &amp; Doa</h2>
-                                    @yield('comment_form')
+                                    @include('templates.partials._guestbook_form')
                                     @if ($comments->isEmpty())
-                                        <p class="small text-muted mb-0">Belum ada ucapan yang ditampilkan.</p>
+                                        <p class="small text-muted mb-0 mt-3">Belum ada ucapan yang ditampilkan.</p>
                                     @else
                                         <div class="d-flex flex-column gap-2 mt-3" style="max-height: 280px; overflow-y: auto;">
                                             @foreach ($comments as $comment)
                                                 <div class="p-3 rounded bg-warm border small">
                                                     <div class="fw-bold">{{ $comment->guest_name }}</div>
-                                                    <div class="text-muted mt-1">{{ $comment->message }}</div>
+                                                    <div class="text-muted mt-1" style="white-space: pre-line;">{{ $comment->message }}</div>
                                                 </div>
                                             @endforeach
                                         </div>

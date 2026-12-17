@@ -3,7 +3,10 @@
 use App\Http\Controllers\Auth\AuthController;
 use App\Http\Controllers\Auth\PasswordResetController;
 use App\Http\Controllers\Auth\ProfileController;
+use App\Http\Controllers\Public\InteractionController as PublicInteractionController;
+use App\Http\Controllers\Public\InvitationController as PublicInvitationController;
 use App\Http\Controllers\Public\LandingController;
+use App\Services\InvitationService;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', [LandingController::class, 'index'])->name('home');
@@ -31,3 +34,20 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::put('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
 });
+
+// Endpoint interaksi publik undangan (RSVP & guestbook) dengan rate limiting.
+Route::post('/{slug}/rsvp', [PublicInteractionController::class, 'storeRsvp'])
+    ->where('slug', InvitationService::publicSlugRoutePattern())
+    ->middleware('throttle:rsvp-submit')
+    ->name('public.invitation.rsvp.store');
+
+Route::post('/{slug}/guestbook', [PublicInteractionController::class, 'storeGuestbook'])
+    ->where('slug', InvitationService::publicSlugRoutePattern())
+    ->middleware('throttle:guestbook-submit')
+    ->name('public.invitation.guestbook.store');
+
+// Route catch-all undangan publik WAJIB didaftarkan paling akhir.
+// Constraint regex menolak reserved slug agar route eksplisit lain tidak tertimpa.
+Route::get('/{slug}', [PublicInvitationController::class, 'show'])
+    ->where('slug', InvitationService::publicSlugRoutePattern())
+    ->name('public.invitation.show');

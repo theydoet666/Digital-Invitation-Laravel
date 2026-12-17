@@ -1,8 +1,10 @@
 <?php
 
 use App\Http\Controllers\Customer\DashboardController;
+use App\Http\Controllers\Customer\GuestController;
 use App\Http\Controllers\Customer\InvitationController;
 use App\Http\Controllers\Customer\InvitationEditorController;
+use App\Http\Controllers\Customer\InvitationResponseController;
 use Illuminate\Support\Facades\Route;
 
 Route::prefix('dashboard')
@@ -14,6 +16,27 @@ Route::prefix('dashboard')
 
         Route::resource('invitations', InvitationController::class);
         Route::get('/invitations/{invitation}/preview', [InvitationController::class, 'preview'])->name('invitations.preview');
+        Route::post('/invitations/{invitation}/publish', [InvitationController::class, 'publish'])->name('invitations.publish');
+        Route::post('/invitations/{invitation}/unpublish', [InvitationController::class, 'unpublish'])->name('invitations.unpublish');
+
+        Route::prefix('/invitations/{invitation}/guests')->name('invitations.guests.')->group(function () {
+            Route::get('/', [GuestController::class, 'index'])->name('index');
+            Route::post('/', [GuestController::class, 'store'])->name('store');
+            Route::get('/export', [GuestController::class, 'export'])->name('export');
+            Route::post('/import', [GuestController::class, 'import'])->name('import');
+            Route::get('/{guest}/edit', [GuestController::class, 'edit'])->name('edit');
+            Route::put('/{guest}', [GuestController::class, 'update'])->name('update');
+            Route::delete('/{guest}', [GuestController::class, 'destroy'])->name('destroy');
+            Route::get('/{guest}/qr', [GuestController::class, 'qr'])->name('qr');
+        });
+
+        Route::prefix('/invitations/{invitation}/responses')->name('invitations.responses.')->group(function () {
+            Route::get('/', [InvitationResponseController::class, 'index'])->name('index');
+            Route::post('/comments/{comment}/approve', [InvitationResponseController::class, 'approveComment'])
+                ->name('comments.approve');
+            Route::post('/comments/{comment}/reject', [InvitationResponseController::class, 'rejectComment'])
+                ->name('comments.reject');
+        });
 
         Route::prefix('/invitations/{invitation}/editor')->name('invitations.editor')->group(function () {
             Route::get('/', [InvitationEditorController::class, 'index']);

@@ -28,5 +28,17 @@ class AppServiceProvider extends ServiceProvider
 
             return Limit::perMinute(3)->by($email.'|'.$request->ip());
         });
+
+        RateLimiter::for('rsvp-submit', function (Request $request) {
+            $slug = Str::lower((string) $request->route('slug'));
+
+            return Limit::perMinute(5)->by('rsvp|'.$slug.'|'.$request->ip());
+        });
+
+        RateLimiter::for('guestbook-submit', function (Request $request) {
+            $slug = Str::lower((string) $request->route('slug'));
+
+            return Limit::perMinute(5)->by('guestbook|'.$slug.'|'.$request->ip());
+        });
     }
 }
