@@ -12,3 +12,8 @@ Artisan::command('inspire', function () {
 Schedule::command('subscriptions:expire')
     ->everyFiveMinutes()
     ->withoutOverlapping();
+
+// Retensi data analytics: hapus view dan visitor yang melewati batas retensi.
+Schedule::command('analytics:prune')
+    ->dailyAt('02:30')
+    ->withoutOverlapping();

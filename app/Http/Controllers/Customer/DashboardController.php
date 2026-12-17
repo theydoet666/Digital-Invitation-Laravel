@@ -8,6 +8,7 @@ use App\Http\Controllers\Controller;
 use App\Models\InvitationComment;
 use App\Models\InvitationGuest;
 use App\Models\InvitationRsvp;
+use App\Services\AnalyticsService;
 use App\Services\PackageFeatureService;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -15,7 +16,8 @@ use Illuminate\View\View;
 class DashboardController extends Controller
 {
     public function __construct(
-        private readonly PackageFeatureService $packageFeatureService
+        private readonly PackageFeatureService $packageFeatureService,
+        private readonly AnalyticsService $analyticsService
     ) {}
 
     public function index(Request $request): View
@@ -37,8 +39,12 @@ class DashboardController extends Controller
                 ->groupBy('attendance_status')
                 ->pluck('total', 'attendance_status');
 
+        $visitorStats = $this->analyticsService->getCustomerLifetimeVisitorStats($user);
+
         $stats = [
             'total_invitations' => $invitations->count(),
+            'page_views' => $visitorStats['page_views'],
+            'unique_visitors' => $visitorStats['unique_visitors'],
             'draft_invitations' => $invitations->where('status', InvitationStatus::Draft)->count(),
             'published_invitations' => $invitations->where('status', InvitationStatus::Published)->count(),
             'max_invitations' => $this->packageFeatureService->getUserMaxInvitations($user),

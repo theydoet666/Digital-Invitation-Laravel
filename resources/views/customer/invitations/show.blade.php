@@ -33,6 +33,9 @@
         <a href="{{ route('customer.invitations.responses.index', $invitation) }}" class="btn btn-outline-secondary btn-sm">
             <i class="bi bi-chat-heart me-1"></i> RSVP &amp; Ucapan
         </a>
+        <a href="{{ route('customer.invitations.analytics', $invitation) }}" class="btn btn-outline-secondary btn-sm">
+            <i class="bi bi-bar-chart-line me-1"></i> Analytics
+        </a>
         <a href="{{ route('customer.invitations.editor', $invitation) }}" class="btn btn-gold btn-sm">
             <i class="bi bi-pencil-square me-1"></i> Form Editor Konten
         </a>

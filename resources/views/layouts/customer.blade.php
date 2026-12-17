@@ -33,6 +33,10 @@
                 <i class="bi bi-house-heart"></i>
                 <span class="di-nav-label">Dashboard</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('customer.analytics.*', 'customer.invitations.analytics') ? 'active' : '' }}" href="{{ route('customer.analytics.index') }}">
+                <i class="bi bi-bar-chart-line"></i>
+                <span class="di-nav-label">Analytics</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('customer.invitations.index') || request()->routeIs('customer.invitations.show') || request()->routeIs('customer.invitations.edit') ? 'active' : '' }}" href="{{ route('customer.invitations.index') }}">
                 <i class="bi bi-envelope-heart"></i>
                 <span class="di-nav-label">Undangan Saya</span>
@@ -81,6 +85,9 @@
             <nav class="nav flex-column gap-1 flex-grow-1">
                 <a class="nav-link text-white {{ request()->routeIs('customer.dashboard') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.dashboard') }}">
                     <i class="bi bi-house-heart me-2"></i> Dashboard
+                </a>
+                <a class="nav-link text-white {{ request()->routeIs('customer.analytics.*', 'customer.invitations.analytics') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.analytics.index') }}">
+                    <i class="bi bi-bar-chart-line me-2"></i> Analytics
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('customer.invitations.index') ? 'fw-bold text-gold' : '' }}" href="{{ route('customer.invitations.index') }}">
                     <i class="bi bi-envelope-heart me-2"></i> Undangan Saya

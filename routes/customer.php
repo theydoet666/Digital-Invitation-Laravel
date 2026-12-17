@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\Customer\AnalyticsController;
 use App\Http\Controllers\Customer\DashboardController;
 use App\Http\Controllers\Customer\GuestController;
 use App\Http\Controllers\Customer\InvitationController;
@@ -14,6 +15,7 @@ Route::prefix('dashboard')
     ->middleware(['auth', 'active', 'role:customer'])
     ->group(function () {
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+        Route::get('/analytics', [AnalyticsController::class, 'index'])->name('analytics.index');
         Route::get('/templates', [InvitationController::class, 'templates'])->name('templates.index');
 
         Route::prefix('/orders')->name('orders.')->group(function () {
@@ -32,6 +34,8 @@ Route::prefix('dashboard')
         });
 
         Route::resource('invitations', InvitationController::class);
+        Route::get('/invitations/{invitation}/analytics', [AnalyticsController::class, 'show'])
+            ->name('invitations.analytics');
         Route::get('/invitations/{invitation}/preview', [InvitationController::class, 'preview'])->name('invitations.preview');
         Route::post('/invitations/{invitation}/publish', [InvitationController::class, 'publish'])->name('invitations.publish');
         Route::post('/invitations/{invitation}/unpublish', [InvitationController::class, 'unpublish'])->name('invitations.unpublish');

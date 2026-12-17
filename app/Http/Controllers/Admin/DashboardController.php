@@ -3,9 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Analytics\DateRangeRequest;
 use App\Services\AnalyticsService;
 use Carbon\Carbon;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 
 class DashboardController extends Controller
@@ -14,20 +14,19 @@ class DashboardController extends Controller
         private readonly AnalyticsService $analyticsService
     ) {}
 
-    public function index(Request $request): View
+    public function index(DateRangeRequest $request): View
     {
-        $validated = $request->validate([
-            'start_date' => ['nullable', 'date'],
-            'end_date' => ['nullable', 'date', 'after_or_equal:start_date'],
-        ]);
-
-        $endDate = isset($validated['end_date'])
-            ? Carbon::parse($validated['end_date'])
+        $endDate = $request->filled('end_date')
+            ? Carbon::parse((string) $request->input('end_date'))
             : now();
 
-        $startDate = isset($validated['start_date'])
-            ? Carbon::parse($validated['start_date'])
+        $startDate = $request->filled('start_date')
+            ? Carbon::parse((string) $request->input('start_date'))
             : $endDate->copy()->subMonths(5)->startOfMonth();
+
+        if ($startDate->gt($endDate)) {
+            $endDate = $startDate->copy()->endOfDay();
+        }
 
         $data = $this->analyticsService->getAdminDashboardData($startDate, $endDate);
 

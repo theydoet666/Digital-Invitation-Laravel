@@ -11,13 +11,18 @@
             Kuota undangan: <strong>{{ $stats['total_invitations'] }} / {{ $stats['max_invitations'] }}</strong>
         </p>
     </div>
-    <a href="{{ route('customer.invitations.create') }}" class="btn btn-primary btn-sm">
-        <i class="bi bi-plus-lg me-1"></i> Buat Undangan Baru
-    </a>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ route('customer.analytics.index') }}" class="btn btn-outline-primary btn-sm">
+            <i class="bi bi-bar-chart-line me-1"></i> Lihat Analytics
+        </a>
+        <a href="{{ route('customer.invitations.create') }}" class="btn btn-primary btn-sm">
+            <i class="bi bi-plus-lg me-1"></i> Buat Undangan Baru
+        </a>
+    </div>
 </div>
 
 <div class="row g-3 mb-4">
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-sm-6 col-xl-4">
         <x-stat-card
             label="Total Undangan"
             :value="$stats['total_invitations']"
@@ -25,10 +30,18 @@
             :hint="'Draft: ' . $stats['draft_invitations'] . ' • Published: ' . $stats['published_invitations']"
         />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-sm-6 col-xl-4">
+        <x-stat-card
+            label="Page Views"
+            :value="number_format($stats['page_views'])"
+            icon="bi-eye"
+            :hint="'Unique visitors: ' . number_format($stats['unique_visitors'])"
+        />
+    </div>
+    <div class="col-sm-6 col-xl-4">
         <x-stat-card label="Total Tamu" :value="$stats['total_guests']" icon="bi-people" />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-sm-6 col-xl-4">
         <x-stat-card
             label="RSVP Hadir"
             :value="$stats['rsvp_attending']"
@@ -36,8 +49,16 @@
             :hint="'Tidak Hadir: ' . $stats['rsvp_not_attending']"
         />
     </div>
-    <div class="col-sm-6 col-xl-3">
+    <div class="col-sm-6 col-xl-4">
         <x-stat-card label="Total Ucapan" :value="$stats['total_comments']" icon="bi-chat-heart" />
+    </div>
+    <div class="col-sm-6 col-xl-4">
+        <x-stat-card
+            label="Unique Visitors"
+            :value="number_format($stats['unique_visitors'])"
+            icon="bi-person-badge"
+            hint="Pengunjung unik tanpa menyimpan IP"
+        />
     </div>
 </div>
 

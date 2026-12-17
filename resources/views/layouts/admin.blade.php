@@ -61,6 +61,10 @@
                 <i class="bi bi-card-checklist"></i>
                 <span class="di-nav-label">Langganan</span>
             </a>
+            <a class="nav-link {{ request()->routeIs('admin.analytics.*') ? 'active' : '' }}" href="{{ route('admin.analytics.index') }}">
+                <i class="bi bi-bar-chart-line"></i>
+                <span class="di-nav-label">Laporan &amp; Analytics</span>
+            </a>
             <a class="nav-link {{ request()->routeIs('profile.*') ? 'active' : '' }}" href="{{ route('profile.edit') }}">
                 <i class="bi bi-person-gear"></i>
                 <span class="di-nav-label">Profil Saya</span>
@@ -110,6 +114,9 @@
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('admin.subscriptions.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('admin.subscriptions.index') }}">
                     <i class="bi bi-card-checklist me-2"></i> Langganan
+                </a>
+                <a class="nav-link text-white {{ request()->routeIs('admin.analytics.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('admin.analytics.index') }}">
+                    <i class="bi bi-bar-chart-line me-2"></i> Laporan &amp; Analytics
                 </a>
                 <a class="nav-link text-white {{ request()->routeIs('profile.*') ? 'fw-bold text-gold' : '' }}" href="{{ route('profile.edit') }}">
                     <i class="bi bi-person-gear me-2"></i> Profil Saya
