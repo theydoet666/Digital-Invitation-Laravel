@@ -66,6 +66,16 @@ class TemplateSeeder extends Seeder
                 'is_featured' => true,
                 'sort_order' => 3,
             ],
+            [
+                'template_category_id' => $categoryModels['traditional']->id,
+                'name' => 'Editorial Dark 01',
+                'slug' => 'editorial-dark-01',
+                'description' => 'Template dark editorial full-bleed dengan split-screen desktop, monogram arch, slideshow hero, galeri lightbox, kartu ATM gelap, dan ucapan berpaginasi.',
+                'view_path' => 'templates.editorial-dark-01.index',
+                'minimum_package_id' => $premiumPackage?->id,
+                'is_featured' => true,
+                'sort_order' => 4,
+            ],
         ];
 
         foreach ($templates as $tpl) {

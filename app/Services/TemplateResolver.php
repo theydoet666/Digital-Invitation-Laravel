@@ -19,6 +19,7 @@ class TemplateResolver
             'templates.elegant-01.index' => 'Elegant 01 (resources/views/templates/elegant-01/index.blade.php)',
             'templates.minimalist-01.index' => 'Minimalist 01 (resources/views/templates/minimalist-01/index.blade.php)',
             'templates.luxury-01.index' => 'Luxury 01 (resources/views/templates/luxury-01/index.blade.php)',
+            'templates.editorial-dark-01.index' => 'Editorial Dark 01 (resources/views/templates/editorial-dark-01/index.blade.php)',
         ];
     }
 

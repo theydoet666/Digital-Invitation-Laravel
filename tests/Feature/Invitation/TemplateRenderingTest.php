@@ -31,6 +31,7 @@ class TemplateRenderingTest extends TestCase
             'templates.elegant-01.index' => 'template-elegant-01',
             'templates.minimalist-01.index' => 'template-minimalist-01',
             'templates.luxury-01.index' => 'template-luxury-01',
+            'templates.editorial-dark-01.index' => 'template-editorial-dark-01',
         ];
 
         foreach ($viewPaths as $viewPath => $cssClass) {
@@ -123,5 +124,68 @@ class TemplateRenderingTest extends TestCase
 
         $this->expectException(InvalidArgumentException::class);
         $resolver->resolve($template);
+    }
+
+    public function test_editorial_dark_template_renders_extra_features_and_sanitizes_unsafe_urls(): void
+    {
+        $customer = User::factory()->create();
+        $template = Template::factory()->create([
+            'view_path' => 'templates.editorial-dark-01.index',
+            'minimum_package_id' => null,
+        ]);
+
+        $invitation = Invitation::factory()->create([
+            'user_id' => $customer->id,
+            'template_id' => $template->id,
+            'title' => 'Jeffry & Widi',
+        ]);
+
+        InvitationCouple::create([
+            'invitation_id' => $invitation->id,
+            'groom_name' => 'I Made Jeffrina',
+            'groom_nickname' => 'Jeffry',
+            'groom_instagram' => '@made_jeffry',
+            'bride_name' => 'Ni Kadek Widi',
+            'bride_nickname' => 'Widi',
+            'bride_instagram' => 'javascript:alert(1)',
+        ]);
+
+        InvitationEvent::create([
+            'invitation_id' => $invitation->id,
+            'event_name' => 'Pawiwahan',
+            'event_date' => '2027-10-21',
+            'start_time' => '14:00',
+            'timezone' => 'Asia/Makassar',
+            'venue_name' => 'Mengwi',
+            'address' => 'Br. Delod Bale Agung',
+            'maps_url' => 'javascript:alert(1)',
+        ]);
+
+        InvitationSetting::create([
+            'invitation_id' => $invitation->id,
+            'show_countdown' => true,
+            'show_story' => true,
+            'show_gallery' => true,
+            'show_rsvp' => true,
+            'show_comments' => true,
+            'show_gift' => true,
+            'show_guest_name' => true,
+            'extra_settings' => [
+                'quote_source' => 'RG VEDA X.85.42',
+                'event_greeting' => 'Om Swastiastu',
+                'groom_address' => 'Mengwi, Badung',
+            ],
+        ]);
+
+        $response = $this->actingAs($customer)
+            ->get(route('customer.invitations.preview', $invitation));
+
+        $response->assertOk();
+        $response->assertSee('template-editorial-dark-01');
+        $response->assertSee('RG VEDA X.85.42');
+        $response->assertSee('Om Swastiastu');
+        $response->assertSee('Mengwi, Badung');
+        $response->assertSee('https://www.instagram.com/made_jeffry/', false);
+        $response->assertDontSee('javascript:alert(1)', false);
     }
 }
