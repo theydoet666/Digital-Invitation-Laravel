@@ -167,4 +167,94 @@ class InvitationEditorTest extends TestCase
             ])
             ->assertForbidden();
     }
+
+    public function test_owner_can_manage_editorial_extra_settings_and_cover_photo(): void
+    {
+        $this->seed(PackageSeeder::class);
+        Storage::fake('public');
+
+        $customer = User::factory()->create();
+        $template = Template::factory()->create(['minimum_package_id' => null]);
+        $invitation = Invitation::factory()->create([
+            'user_id' => $customer->id,
+            'template_id' => $template->id,
+        ]);
+
+        $invitation->settings()->create([
+            'extra_settings' => ['custom_existing_key' => 'keep-me'],
+        ]);
+
+        // Upload foto cover + simpan field teks editorial
+        $this->actingAs($customer)
+            ->put(route('customer.invitations.editor.settings', $invitation), [
+                'show_countdown' => '1',
+                'show_story' => '1',
+                'show_gallery' => '1',
+                'show_guest_name' => '1',
+                'opening_text' => 'Semoga berbahagia selalu.',
+                'closing_text' => 'Terima kasih atas kehadirannya.',
+                'cover_photo' => UploadedFile::fake()->image('cover-1.jpg'),
+                'quote_source' => 'RG VEDA X.85.42',
+                'event_greeting' => 'Om Swastiastu',
+                'event_intro' => 'Kami mengundang Anda menghadiri acara pernikahan kami:',
+                'groom_address' => 'Jl. I Gusti Ngurah Rai No. 3, Mengwi',
+                'bride_address' => 'Jl. Gadung I, Br. Belulang Kapal',
+            ])
+            ->assertRedirect(route('customer.invitations.editor', ['invitation' => $invitation, 'tab' => 'settings']));
+
+        $invitation->refresh();
+        $extra = $invitation->settings->extra_settings;
+        $firstCoverPath = $extra['cover_photo'] ?? null;
+
+        $this->assertNotNull($firstCoverPath);
+        Storage::disk('public')->assertExists($firstCoverPath);
+        $this->assertSame('keep-me', $extra['custom_existing_key']);
+        $this->assertSame('RG VEDA X.85.42', $extra['quote_source']);
+        $this->assertSame('Om Swastiastu', $extra['event_greeting']);
+        $this->assertSame('Kami mengundang Anda menghadiri acara pernikahan kami:', $extra['event_intro']);
+        $this->assertSame('Jl. I Gusti Ngurah Rai No. 3, Mengwi', $extra['groom_address']);
+        $this->assertSame('Jl. Gadung I, Br. Belulang Kapal', $extra['bride_address']);
+
+        // Pastikan tab settings menampilkan field dan nilai tersimpan
+        $this->actingAs($customer)
+            ->get(route('customer.invitations.editor', ['invitation' => $invitation, 'tab' => 'settings']))
+            ->assertOk()
+            ->assertSee('RG VEDA X.85.42')
+            ->assertSee('Om Swastiastu')
+            ->assertSee('Hapus foto cover saat ini');
+
+        // Ganti foto cover -> foto lama harus dihapus
+        $this->actingAs($customer)
+            ->put(route('customer.invitations.editor.settings', $invitation), [
+                'cover_photo' => UploadedFile::fake()->image('cover-2.jpg'),
+                'quote_source' => '',
+                'event_greeting' => 'Om Swastiastu',
+            ])
+            ->assertRedirect();
+
+        $invitation->refresh();
+        $extraAfterReplace = $invitation->settings->extra_settings;
+        $secondCoverPath = $extraAfterReplace['cover_photo'] ?? null;
+
+        $this->assertNotNull($secondCoverPath);
+        $this->assertNotSame($firstCoverPath, $secondCoverPath);
+        Storage::disk('public')->assertMissing($firstCoverPath);
+        Storage::disk('public')->assertExists($secondCoverPath);
+        $this->assertArrayNotHasKey('quote_source', $extraAfterReplace);
+        $this->assertSame('keep-me', $extraAfterReplace['custom_existing_key']);
+
+        // Hapus foto cover via checkbox
+        $this->actingAs($customer)
+            ->put(route('customer.invitations.editor.settings', $invitation), [
+                'remove_cover_photo' => '1',
+            ])
+            ->assertRedirect();
+
+        $invitation->refresh();
+        $extraAfterRemove = $invitation->settings->extra_settings;
+
+        Storage::disk('public')->assertMissing($secondCoverPath);
+        $this->assertArrayNotHasKey('cover_photo', $extraAfterRemove);
+        $this->assertSame('keep-me', $extraAfterRemove['custom_existing_key']);
+    }
 }

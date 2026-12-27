@@ -438,8 +438,19 @@
     <div class="card di-card">
         <div class="card-body p-4">
             <h2 class="h6 font-serif fw-bold mb-3">Pengaturan Section &amp; Teks Undangan</h2>
-            @php $settings = $invitation->settings; @endphp
-            <form method="POST" action="{{ route('customer.invitations.editor.settings', $invitation) }}">
+            @php
+                $settings = $invitation->settings;
+                $extra = is_array($settings?->extra_settings) ? $settings->extra_settings : [];
+                $coverPhoto = isset($extra['cover_photo']) && is_string($extra['cover_photo']) && trim($extra['cover_photo']) !== ''
+                    ? trim($extra['cover_photo'])
+                    : null;
+                $coverPhotoUrl = $coverPhoto
+                    ? ((str_starts_with($coverPhoto, 'http://') || str_starts_with($coverPhoto, 'https://'))
+                        ? $coverPhoto
+                        : asset('storage/' . ltrim($coverPhoto, '/')))
+                    : null;
+            @endphp
+            <form method="POST" action="{{ route('customer.invitations.editor.settings', $invitation) }}" enctype="multipart/form-data">
                 @csrf
                 @method('PUT')
                 <div class="row g-3 mb-4">
@@ -489,11 +500,101 @@
 
                 <div class="mb-3">
                     <label class="form-label small">Teks Pembukaan</label>
-                    <textarea name="opening_text" rows="3" class="form-control">{{ old('opening_text', $settings?->opening_text) }}</textarea>
+                    <textarea name="opening_text" rows="3" class="form-control @error('opening_text') is-invalid @enderror">{{ old('opening_text', $settings?->opening_text) }}</textarea>
+                    @error('opening_text') <div class="invalid-feedback">{{ $message }}</div> @enderror
                 </div>
                 <div class="mb-4">
                     <label class="form-label small">Teks Penutup</label>
-                    <textarea name="closing_text" rows="3" class="form-control">{{ old('closing_text', $settings?->closing_text) }}</textarea>
+                    <textarea name="closing_text" rows="3" class="form-control @error('closing_text') is-invalid @enderror">{{ old('closing_text', $settings?->closing_text) }}</textarea>
+                    @error('closing_text') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                </div>
+
+                <div class="border-top pt-4 mt-4 mb-4">
+                    <h3 class="h6 font-serif fw-bold mb-1">Kustomisasi Tema Editorial Dark (Opsional)</h3>
+                    <p class="small text-muted mb-3">
+                        Field ini opsional dan digunakan oleh template yang mendukungnya (seperti <strong>Editorial Dark 01</strong>). Kosongkan bila ingin memakai teks/foto bawaan template.
+                    </p>
+
+                    <div class="mb-3">
+                        <label for="cover_photo" class="form-label small">Foto Cover Khusus (JPG/PNG/WEBP, maks 3MB)</label>
+                        <input type="file"
+                               id="cover_photo"
+                               name="cover_photo"
+                               accept="image/jpeg,image/png,image/webp"
+                               class="form-control @error('cover_photo') is-invalid @enderror">
+                        @error('cover_photo') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        <div class="form-text">Jika kosong, template otomatis memakai foto pertama dari galeri atau foto mempelai.</div>
+                        @if ($coverPhotoUrl)
+                            <div class="d-flex align-items-center gap-3 mt-2 p-2 border rounded bg-warm">
+                                <img src="{{ $coverPhotoUrl }}" alt="Foto cover saat ini" class="rounded object-fit-cover" style="width: 64px; height: 84px;">
+                                <div class="form-check mb-0">
+                                    <input class="form-check-input" type="checkbox" id="remove_cover_photo" name="remove_cover_photo" value="1" {{ old('remove_cover_photo') ? 'checked' : '' }}>
+                                    <label class="form-check-label small text-danger" for="remove_cover_photo">Hapus foto cover saat ini</label>
+                                </div>
+                            </div>
+                        @endif
+                    </div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label for="quote_source" class="form-label small">Sumber Kutipan / Ayat</label>
+                            <input type="text"
+                                   id="quote_source"
+                                   name="quote_source"
+                                   value="{{ old('quote_source', $extra['quote_source'] ?? '') }}"
+                                   maxlength="150"
+                                   placeholder="Contoh: RG VEDA X.85.42 atau QS. Ar-Rum: 21"
+                                   class="form-control @error('quote_source') is-invalid @enderror">
+                            @error('quote_source') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="event_greeting" class="form-label small">Salam Pembuka Acara</label>
+                            <input type="text"
+                                   id="event_greeting"
+                                   name="event_greeting"
+                                   value="{{ old('event_greeting', $extra['event_greeting'] ?? '') }}"
+                                   maxlength="150"
+                                   placeholder="Contoh: Om Swastiastu / Assalamu'alaikum Wr. Wb."
+                                   class="form-control @error('event_greeting') is-invalid @enderror">
+                            @error('event_greeting') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="event_intro" class="form-label small">Teks Pengantar Acara</label>
+                        <textarea id="event_intro"
+                                  name="event_intro"
+                                  rows="2"
+                                  maxlength="1000"
+                                  placeholder="Contoh: Atas rahmat Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i pada acara pernikahan kami:"
+                                  class="form-control @error('event_intro') is-invalid @enderror">{{ old('event_intro', $extra['event_intro'] ?? '') }}</textarea>
+                        @error('event_intro') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                    </div>
+
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="groom_address" class="form-label small">Alamat Mempelai Pria</label>
+                            <input type="text"
+                                   id="groom_address"
+                                   name="groom_address"
+                                   value="{{ old('groom_address', $extra['groom_address'] ?? '') }}"
+                                   maxlength="255"
+                                   placeholder="Contoh: Jl. I Gusti Ngurah Rai No. 3, Mengwi"
+                                   class="form-control @error('groom_address') is-invalid @enderror">
+                            @error('groom_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                        <div class="col-md-6">
+                            <label for="bride_address" class="form-label small">Alamat Mempelai Wanita</label>
+                            <input type="text"
+                                   id="bride_address"
+                                   name="bride_address"
+                                   value="{{ old('bride_address', $extra['bride_address'] ?? '') }}"
+                                   maxlength="255"
+                                   placeholder="Contoh: Jl. Gadung I, Br. Belulang Kapal"
+                                   class="form-control @error('bride_address') is-invalid @enderror">
+                            @error('bride_address') <div class="invalid-feedback">{{ $message }}</div> @enderror
+                        </div>
+                    </div>
                 </div>
 
                 <button type="submit" class="btn btn-primary">

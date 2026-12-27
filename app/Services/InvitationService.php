@@ -323,11 +323,48 @@ class InvitationService
         ]);
     }
 
-    public function saveSectionSettings(Invitation $invitation, array $data): InvitationSetting
-    {
+    public function saveSectionSettings(
+        Invitation $invitation,
+        array $data,
+        ?UploadedFile $coverPhoto = null
+    ): InvitationSetting {
         $canRsvp = $this->packageFeatureService->hasFeature($invitation, 'rsvp');
         $canGuestbook = $this->packageFeatureService->hasFeature($invitation, 'guestbook');
         $canGift = $this->packageFeatureService->hasFeature($invitation, 'digital_gift');
+
+        $existing = $invitation->settings;
+        $extra = is_array($existing?->extra_settings) ? $existing->extra_settings : [];
+
+        $textKeys = ['quote_source', 'event_greeting', 'event_intro', 'groom_address', 'bride_address'];
+        foreach ($textKeys as $key) {
+            if (array_key_exists($key, $data)) {
+                $value = trim((string) ($data[$key] ?? ''));
+                if ($value === '') {
+                    unset($extra[$key]);
+                } else {
+                    $extra[$key] = $value;
+                }
+            }
+        }
+
+        $currentCover = isset($extra['cover_photo']) && is_string($extra['cover_photo'])
+            ? $extra['cover_photo']
+            : null;
+        $isLocalCover = $currentCover !== null
+            && ! str_starts_with($currentCover, 'http://')
+            && ! str_starts_with($currentCover, 'https://');
+
+        if ($coverPhoto) {
+            if ($isLocalCover) {
+                Storage::disk('public')->delete($currentCover);
+            }
+            $extra['cover_photo'] = $coverPhoto->store("invitations/{$invitation->id}/cover", 'public');
+        } elseif (! empty($data['remove_cover_photo'])) {
+            if ($isLocalCover) {
+                Storage::disk('public')->delete($currentCover);
+            }
+            unset($extra['cover_photo']);
+        }
 
         return InvitationSetting::updateOrCreate(
             ['invitation_id' => $invitation->id],
@@ -341,6 +378,7 @@ class InvitationService
                 'show_guest_name' => (bool) ($data['show_guest_name'] ?? false),
                 'opening_text' => $data['opening_text'] ?? null,
                 'closing_text' => $data['closing_text'] ?? null,
+                'extra_settings' => $extra === [] ? null : $extra,
             ]
         );
     }

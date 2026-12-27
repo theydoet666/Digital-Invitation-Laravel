@@ -166,7 +166,11 @@ class InvitationEditorController extends Controller
 
     public function updateSettings(UpdateSectionSettingsRequest $request, Invitation $invitation): RedirectResponse
     {
-        $this->invitationService->saveSectionSettings($invitation, $request->validated());
+        $this->invitationService->saveSectionSettings(
+            $invitation,
+            $request->validated(),
+            $request->file('cover_photo')
+        );
 
         return redirect()->route('customer.invitations.editor', ['invitation' => $invitation, 'tab' => 'settings'])
             ->with('success', 'Pengaturan section berhasil disimpan.');

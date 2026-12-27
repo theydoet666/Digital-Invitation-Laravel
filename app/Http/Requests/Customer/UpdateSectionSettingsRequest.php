@@ -25,6 +25,13 @@ class UpdateSectionSettingsRequest extends FormRequest
             'show_guest_name' => ['nullable', 'boolean'],
             'opening_text' => ['nullable', 'string', 'max:2000'],
             'closing_text' => ['nullable', 'string', 'max:2000'],
+            'cover_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:3072'],
+            'remove_cover_photo' => ['nullable', 'boolean'],
+            'quote_source' => ['nullable', 'string', 'max:150'],
+            'event_greeting' => ['nullable', 'string', 'max:150'],
+            'event_intro' => ['nullable', 'string', 'max:1000'],
+            'groom_address' => ['nullable', 'string', 'max:255'],
+            'bride_address' => ['nullable', 'string', 'max:255'],
         ];
     }
 }
