@@ -32,6 +32,9 @@ class TemplateRenderingTest extends TestCase
             'templates.minimalist-01.index' => 'template-minimalist-01',
             'templates.luxury-01.index' => 'template-luxury-01',
             'templates.editorial-dark-01.index' => 'template-editorial-dark-01',
+            'templates.romantic-reveal-01.index' => 'template-romantic-reveal-01',
+            'templates.catra-heritage-01.index' => 'template-catra-heritage-01',
+            'templates.nattaya-romantic-01.index' => 'template-nattaya-romantic-01',
         ];
 
         foreach ($viewPaths as $viewPath => $cssClass) {

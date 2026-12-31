@@ -76,6 +76,36 @@ class TemplateSeeder extends Seeder
                 'is_featured' => true,
                 'sort_order' => 4,
             ],
+            [
+                'template_category_id' => $categoryModels['romantic']->id,
+                'name' => 'Romantic Reveal 01',
+                'slug' => 'romantic-reveal-01',
+                'description' => 'Template romantis dengan animasi nama dan data undangan muncul perlahan, dukungan foto background cover, dan musik latar.',
+                'view_path' => 'templates.romantic-reveal-01.index',
+                'minimum_package_id' => $freePackage?->id,
+                'is_featured' => true,
+                'sort_order' => 5,
+            ],
+            [
+                'template_category_id' => $categoryModels['traditional']->id,
+                'name' => 'Catra Heritage 01',
+                'slug' => 'catra-heritage-01',
+                'description' => 'Template heritage gelap bernuansa emas dengan slideshow background Ken Burns, animasi muncul perlahan, galeri lightbox, dan kartu ATM digital gift.',
+                'view_path' => 'templates.catra-heritage-01.index',
+                'minimum_package_id' => $freePackage?->id,
+                'is_featured' => true,
+                'sort_order' => 6,
+            ],
+            [
+                'template_category_id' => $categoryModels['romantic']->id,
+                'name' => 'Nattaya Romantic 01',
+                'slug' => 'nattaya-romantic-01',
+                'description' => 'Template romantis bernuansa cream-sage dengan bingkai foto polaroid miring, animasi bertahap, kisah cinta step-by-step, dan galeri lightbox.',
+                'view_path' => 'templates.nattaya-romantic-01.index',
+                'minimum_package_id' => $freePackage?->id,
+                'is_featured' => true,
+                'sort_order' => 7,
+            ],
         ];
 
         foreach ($templates as $tpl) {

@@ -20,6 +20,9 @@ class TemplateResolver
             'templates.minimalist-01.index' => 'Minimalist 01 (resources/views/templates/minimalist-01/index.blade.php)',
             'templates.luxury-01.index' => 'Luxury 01 (resources/views/templates/luxury-01/index.blade.php)',
             'templates.editorial-dark-01.index' => 'Editorial Dark 01 (resources/views/templates/editorial-dark-01/index.blade.php)',
+            'templates.romantic-reveal-01.index' => 'Romantic Reveal 01 (resources/views/templates/romantic-reveal-01/index.blade.php)',
+            'templates.catra-heritage-01.index' => 'Catra Heritage 01 (resources/views/templates/catra-heritage-01/index.blade.php)',
+            'templates.nattaya-romantic-01.index' => 'Nattaya Romantic 01 (resources/views/templates/nattaya-romantic-01/index.blade.php)',
         ];
     }
 
